@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>에뛰드 × 망그러진 곰 🍒</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --light-pink: #ffb3d1;
+    --baby-pink: #ffe0ee;
+    --hot-pink: #ff3d7f;
+    --cream: #fff5f8;
+    --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--cream); font-family: 'Nunito', 'Noto Sans KR', sans-serif; overflow-x: hidden; cursor: none; }
+
+  /* ── CURSOR ── */
+  .cursor { width: 20px; height: 20px; background: radial-gradient(circle, #ff6b9d, #ff3d7f); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .2s, height .2s; mix-blend-mode: multiply; }
+  .cursor-trail { width: 10px; height: 10px; background: rgba(255,107,157,.4); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all .15s ease; }
+
+  /* ── SPARKLES ── */
+  .sparkle-container { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
+  .sparkle { position: absolute; clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); animation: spk 3s ease-in-out forwards; opacity: 0; }
+  @keyframes spk { 0%{opacity:0;transform:translateY(0) scale(0) rotate(0deg)} 30%{opacity:1} 70%{opacity:.8} 100%{opacity:0;transform:translateY(-80px) scale(1.2) rotate(180deg)} }
+
+  /* ── BLOB BG ── */
+  .blob-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .35; animation: bdrift 8s ease-in-out infinite alternate; }
+  .b1{width:500px;height:400px;background:#ffb3d1;top:-100px;left:-100px}
+  .b2{width:400px;height:500px;background:#ffd6e8;top:30%;right:-150px;animation-delay:2s}
+  .b3{width:350px;height:350px;background:#ffe0ee;bottom:10%;left:20%;animation-delay:4s}
+  .b4{width:300px;height:300px;background:#ffa8c8;top:60%;right:20%;animation-delay:1s}
+  @keyframes bdrift { 0%{transform:scale(1) translate(0,0)} 100%{transform:scale(1.15) translate(30px,-20px)} }
+
+  /* ── GLITTER ── */
+  #glitter-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+  /* ── RIPPLE ── */
+  .ripple { position: fixed; border-radius: 50%; background: rgba(255,107,157,.35); transform: scale(0); animation: rpl .7s ease-out forwards; pointer-events: none; z-index: 200; }
+  @keyframes rpl { to{transform:scale(4);opacity:0} }
+
+  /* ── DECO FLOATS ── */
+  .deco { position: fixed; pointer-events: none; z-index: 5; animation: fdeco 6s ease-in-out infinite; font-size: 1.5rem; opacity: .6; }
+  @keyframes fdeco { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-15px) rotate(15deg)} }
+
+  /* ── TICKER ── */
+  .ticker { position: relative; z-index: 10; overflow: hidden; background: linear-gradient(135deg,#ff3d7f,#ff6b9d); padding: 14px 0; }
+  .ticker-inner { display: flex; gap: 40px; animation: tscroll 18s linear infinite; white-space: nowrap; width: max-content; }
+  .ticker-item { font-size: .85rem; font-weight: 900; color: white; letter-spacing: 2px; flex-shrink: 0; }
+  @keyframes tscroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── SHARED COMPONENTS ── */
+  .collab-badge { display: inline-flex; align-items: center; gap: 10px; background: white; border: 3px solid var(--pink); border-radius: 50px; padding: 8px 24px; font-size: .85rem; font-weight: 800; color: var(--pink); letter-spacing: 1px; animation: pbadge 2s ease-in-out infinite; margin-bottom: 16px; }
+  @keyframes pbadge { 0%,100%{box-shadow:0 4px 20px rgba(255,107,157,.25),0 0 0 0 rgba(255,107,157,.4)} 50%{box-shadow:0 4px 20px rgba(255,107,157,.4),0 0 0 10px rgba(255,107,157,0)} }
+  .grad-title { color: transparent; background: linear-gradient(135deg,#ff3d7f 0%,#ff6b9d 40%,#ff9ec7 70%,#ffb3d1 100%); -webkit-background-clip: text; background-clip: text; background-size: 200% 200%; animation: tshim 3s ease-in-out infinite; font-weight: 900; line-height: 1.1; }
+  @keyframes tshim { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  .jelly-btn { width: 100%; padding: 14px; border: none; border-radius: 50px; background: linear-gradient(135deg,#ff3d7f,#ff6b9d,#ff9ec7); background-size: 200% 200%; color: white; font-size: 1rem; font-weight: 900; cursor: none; letter-spacing: 1px; transition: all .3s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 8px 24px rgba(255,61,127,.4),inset 0 1px 0 rgba(255,255,255,.3); animation: btng 3s ease-in-out infinite; font-family: inherit; }
+  @keyframes btng { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  .jelly-btn:hover { transform: scale(1.05) translateY(-3px); box-shadow: 0 14px 36px rgba(255,61,127,.55); }
+  .jelly-btn:active { transform: scale(.97); }
+  .jelly-btn.outline { background: white; color: var(--hot-pink); border: 2.5px solid var(--light-pink); box-shadow: 0 4px 16px rgba(255,107,157,.2); animation: none; }
+  .jelly-btn.outline:hover { background: var(--baby-pink); }
+  .pill { background: white; border: 2.5px solid var(--light-pink); border-radius: 50px; padding: 8px 20px; font-size: .8rem; font-weight: 800; color: var(--pink); cursor: none; transition: all .3s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 4px 12px rgba(255,107,157,.2); }
+  .pill:hover { background: var(--pink); color: white; transform: scale(1.1) translateY(-3px); border-color: var(--pink); }
+  .pill.active { background: linear-gradient(135deg,#ff3d7f,#ff9ec7); color: white; border-color: transparent; }
+  .jelly-chip { display: inline-flex; align-items: center; background: var(--baby-pink); border-radius: 50px; padding: 6px 16px; font-size: .8rem; font-weight: 800; color: var(--hot-pink); border: 2px solid rgba(255,107,157,.2); }
+  .feature-icon { width: 32px; height: 32px; background: linear-gradient(135deg,var(--baby-pink),var(--light-pink)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; box-shadow: 0 4px 10px rgba(255,107,157,.25); }
+
+  /* ────────────────────────────────── PAGE SYSTEM ── */
+  .page { position: absolute; inset: 0; min-height: 100vh; opacity: 0; pointer-events: none; transform: translateY(30px) scale(.98); transition: opacity .5s ease, transform .5s cubic-bezier(.34,1.2,.64,1); }
+  .page.active { opacity: 1; pointer-events: all; transform: translateY(0) scale(1); position: relative; }
+
+  /* ═══════════════════ HOME PAGE ═══════════════════ */
+  #page-home header { position: relative; z-index: 10; text-align: center; padding: 40px 20px 20px; }
+  #page-home h1 { font-size: clamp(2rem,6vw,4rem); letter-spacing: -1px; margin-bottom: 8px; }
+  .subtitle { font-size: 1rem; color: #ff9ec7; font-weight: 700; letter-spacing: 2px; margin-bottom: 4px; }
+  .nav-pills { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 20px; position: relative; z-index: 10; }
+  .hero { position: relative; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 40px 5%; flex-wrap: wrap; }
+
+  .product-card { background: white; border-radius: 32px; padding: 32px; box-shadow: 0 20px 60px rgba(255,107,157,.2),0 0 0 1px rgba(255,107,157,.1),inset 0 1px 0 rgba(255,255,255,.9); position: relative; overflow: hidden; transition: all .4s cubic-bezier(.34,1.56,.64,1); flex: 0 0 auto; width: min(380px,90vw); }
+  .product-card::before { content:''; position: absolute; inset: 0; background: linear-gradient(135deg,rgba(255,179,209,.15),transparent 60%); pointer-events: none; }
+  .product-card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 40px 80px rgba(255,107,157,.35),0 0 0 2px rgba(255,107,157,.2); }
+  .product-img-wrap { width: 100%; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--baby-pink); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; }
+  .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .product-card:hover .product-img-wrap img { transform: scale(1.05); }
+  .sold-badge { position: absolute; top: 12px; right: 12px; background: linear-gradient(135deg,#ff3d7f,#ff6b9d); color: white; font-size: .7rem; font-weight: 900; padding: 5px 12px; border-radius: 20px; animation: bbadge 1.5s ease-in-out infinite; }
+  @keyframes bbadge { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .brand-name { font-size: .75rem; color: var(--light-pink); font-weight: 800; letter-spacing: 2px; margin-bottom: 4px; }
+  .product-name { font-size: 1.1rem; font-weight: 900; color: #333; line-height: 1.3; margin-bottom: 12px; }
+  .price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .price-original { font-size: .85rem; color: #bbb; text-decoration: line-through; font-weight: 700; }
+  .discount-tag { background: linear-gradient(135deg,#ff3d7f,#ff6b9d); color: white; font-size: .75rem; font-weight: 900; padding: 3px 10px; border-radius: 20px; }
+  .price-final { font-size: 1.4rem; font-weight: 900; color: var(--hot-pink); }
+
+  .info-panel { flex: 1; min-width: 280px; max-width: 420px; }
+  .info-title { font-size: clamp(1.5rem,3vw,2.2rem); font-weight: 900; color: #2a2a2a; line-height: 1.2; margin-bottom: 16px; }
+  .info-title span { color: var(--hot-pink); position: relative; display: inline-block; }
+  .info-title span::after { content:''; position: absolute; bottom: 2px; left: 0; right: 0; height: 8px; background: rgba(255,107,157,.3); border-radius: 4px; z-index: -1; }
+  .info-desc { font-size: .95rem; color: #888; line-height: 1.7; margin-bottom: 24px; font-weight: 600; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .feature-list li { display: flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 700; color: #444; }
+
+  .swatches-section { position: relative; z-index: 10; padding: 40px 5%; text-align: center; }
+  .section-title { font-size: 1.6rem; font-weight: 900; color: #2a2a2a; margin-bottom: 8px; }
+  .section-sub { font-size: .85rem; color: var(--pink); font-weight: 700; letter-spacing: 2px; margin-bottom: 28px; }
+  .swatches { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+  .swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: none; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .swatch:hover { transform: scale(1.2) translateY(-6px); }
+  .swatch-circle { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 6px 18px rgba(0,0,0,.15),inset 0 2px 4px rgba(255,255,255,.4); border: 3px solid white; position: relative; overflow: hidden; }
+  .swatch-circle::after { content:''; position: absolute; top: 20%; left: 20%; width: 25%; height: 25%; background: rgba(255,255,255,.6); border-radius: 50%; }
+  .swatch-name { font-size: .65rem; font-weight: 800; color: #888; text-align: center; max-width: 60px; }
+
+  /* ═══════════════════ DETAIL PAGE ═══════════════════ */
+  #page-detail { background: var(--cream); }
+
+  .detail-nav { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 24px 5%; flex-wrap: wrap; gap: 12px; }
+  .back-btn { display: flex; align-items: center; gap: 8px; background: white; border: 2.5px solid var(--light-pink); border-radius: 50px; padding: 10px 20px; font-size: .85rem; font-weight: 800; color: var(--pink); cursor: none; transition: all .3s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 4px 12px rgba(255,107,157,.2); }
+  .back-btn:hover { background: var(--pink); color: white; border-color: var(--pink); transform: scale(1.05) translateX(-3px); }
+
+  /* Hero split */
+  .detail-hero { position: relative; z-index: 10; display: flex; gap: 48px; padding: 20px 5% 48px; align-items: flex-start; flex-wrap: wrap; }
+
+  /* Image gallery */
+  .gallery { flex: 0 0 auto; width: min(420px, 90vw); }
+  .main-img-wrap { width: 100%; aspect-ratio: 1; border-radius: 28px; overflow: hidden; background: var(--baby-pink); position: relative; box-shadow: 0 24px 64px rgba(255,107,157,.25); margin-bottom: 14px; }
+  .main-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .main-img-wrap:hover img { transform: scale(1.04); }
+  .img-badge { position: absolute; top: 16px; left: 16px; background: linear-gradient(135deg,#ff3d7f,#ff6b9d); color: white; font-size: .7rem; font-weight: 900; padding: 6px 14px; border-radius: 20px; letter-spacing: 1px; animation: bbadge 1.5s ease-in-out infinite; }
+  .thumb-row { display: flex; gap: 10px; }
+  .thumb { width: 72px; height: 72px; border-radius: 14px; overflow: hidden; border: 3px solid transparent; cursor: none; transition: all .3s cubic-bezier(.34,1.56,.64,1); background: var(--baby-pink); flex-shrink: 0; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb.selected { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,107,157,.3); transform: scale(1.08); }
+  .thumb:hover { transform: scale(1.1); border-color: var(--light-pink); }
+
+  /* Product info */
+  .detail-info { flex: 1; min-width: 280px; padding-top: 8px; }
+  .detail-brand { font-size: .75rem; color: var(--light-pink); font-weight: 800; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px; }
+  .detail-name { font-size: clamp(1.4rem,3vw,2rem); font-weight: 900; color: #2a2a2a; line-height: 1.2; margin-bottom: 6px; }
+  .detail-sub { font-size: .85rem; color: #aaa; font-weight: 700; margin-bottom: 20px; }
+  .detail-price-wrap { background: white; border-radius: 20px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 6px 24px rgba(255,107,157,.1); }
+  .detail-price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .detail-price-final { font-size: 1.8rem; font-weight: 900; color: var(--hot-pink); }
+  .detail-price-orig { font-size: .9rem; color: #ccc; text-decoration: line-through; font-weight: 700; }
+  .discount-big { background: linear-gradient(135deg,#ff3d7f,#ff6b9d); color: white; font-size: .85rem; font-weight: 900; padding: 4px 12px; border-radius: 20px; }
+  .benefit-text { font-size: .8rem; color: var(--pink); font-weight: 700; }
+
+  /* Color picker */
+  .picker-label { font-size: .85rem; font-weight: 800; color: #444; margin-bottom: 12px; letter-spacing: 1px; }
+  .color-selected-name { color: var(--hot-pink); }
+  .color-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .color-dot { width: 36px; height: 36px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(0,0,0,.15),inset 0 2px 3px rgba(255,255,255,.4); cursor: none; transition: all .3s cubic-bezier(.34,1.56,.64,1); position: relative; }
+  .color-dot::after { content:''; position: absolute; top: 18%; left: 18%; width: 25%; height: 25%; background: rgba(255,255,255,.6); border-radius: 50%; }
+  .color-dot:hover { transform: scale(1.2) translateY(-3px); }
+  .color-dot.selected { outline: 3px solid var(--pink); outline-offset: 3px; transform: scale(1.15); }
+
+  /* Quantity */
+  .qty-label { font-size: .85rem; font-weight: 800; color: #444; margin-bottom: 12px; letter-spacing: 1px; }
+  .qty-wrap { display: flex; align-items: center; gap: 0; background: white; border-radius: 50px; border: 2.5px solid var(--light-pink); overflow: hidden; width: fit-content; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(255,107,157,.15); }
+  .qty-btn { width: 44px; height: 44px; border: none; background: transparent; font-size: 1.3rem; font-weight: 900; color: var(--pink); cursor: none; transition: background .2s; display: flex; align-items: center; justify-content: center; }
+  .qty-btn:hover { background: var(--baby-pink); }
+  .qty-num { min-width: 44px; text-align: center; font-size: 1rem; font-weight: 900; color: #333; }
+
+  /* CTA buttons */
+  .cta-row { display: flex; gap: 12px; margin-bottom: 24px; }
+  .cta-row .jelly-btn { flex: 1; }
+
+  /* Gifts */
+  .gift-section { background: white; border-radius: 20px; padding: 18px 20px; box-shadow: 0 6px 24px rgba(255,107,157,.1); margin-bottom: 24px; }
+  .gift-title { font-size: .8rem; font-weight: 900; color: var(--hot-pink); letter-spacing: 1px; margin-bottom: 12px; }
+  .gift-items { display: flex; gap: 12px; flex-wrap: wrap; }
+  .gift-item { display: flex; align-items: center; gap: 8px; background: var(--baby-pink); border-radius: 14px; padding: 8px 14px; font-size: .8rem; font-weight: 800; color: #555; border: 2px solid rgba(255,107,157,.15); }
+
+  /* Tabs */
+  .detail-tabs { position: relative; z-index: 10; padding: 0 5%; }
+  .tab-nav { display: flex; gap: 4px; border-bottom: 3px solid var(--baby-pink); margin-bottom: 32px; }
+  .tab-btn { padding: 12px 20px; font-size: .85rem; font-weight: 800; color: #aaa; cursor: none; border: none; background: transparent; font-family: inherit; transition: color .2s; border-bottom: 3px solid transparent; margin-bottom: -3px; }
+  .tab-btn.active { color: var(--hot-pink); border-bottom-color: var(--hot-pink); }
+  .tab-btn:hover { color: var(--pink); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadein .3s ease; }
+  @keyframes fadein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* How-to */
+  .howto-steps { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; }
+  .howto-step { flex: 1; min-width: 160px; background: white; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 8px 24px rgba(255,107,157,.12); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .howto-step:hover { transform: translateY(-6px); }
+  .step-num { width: 36px; height: 36px; background: linear-gradient(135deg,#ff3d7f,#ff9ec7); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: .85rem; margin: 0 auto 10px; }
+  .step-emoji { font-size: 2rem; margin-bottom: 8px; }
+  .step-title { font-size: .85rem; font-weight: 900; color: #333; margin-bottom: 4px; }
+  .step-desc { font-size: .75rem; color: #999; font-weight: 600; line-height: 1.5; }
+
+  /* Ingredients */
+  .ingr-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .ingr-item { display: flex; align-items: center; gap: 14px; background: white; border-radius: 16px; padding: 14px 18px; box-shadow: 0 4px 16px rgba(255,107,157,.08); }
+  .ingr-icon { font-size: 1.5rem; }
+  .ingr-name { font-size: .9rem; font-weight: 800; color: #333; }
+  .ingr-desc { font-size: .75rem; color: #999; font-weight: 600; margin-top: 2px; }
+
+  /* Reviews */
+  .review-summary { display: flex; align-items: center; gap: 24px; background: white; border-radius: 24px; padding: 24px; margin-bottom: 24px; box-shadow: 0 8px 32px rgba(255,107,157,.12); flex-wrap: wrap; }
+  .review-score { text-align: center; }
+  .score-num { font-size: 3rem; font-weight: 900; color: var(--hot-pink); line-height: 1; }
+  .score-stars { color: var(--yellow, #ffe066); font-size: 1.2rem; margin: 4px 0; }
+  .score-count { font-size: .75rem; color: #bbb; font-weight: 700; }
+  .review-bars { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; color: #888; }
+  .bar-track { flex: 1; height: 8px; background: var(--baby-pink); border-radius: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg,#ff3d7f,#ff9ec7); transition: width 1s ease; }
+  .review-cards { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+  .review-card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 16px rgba(255,107,157,.1); }
+  .rv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .rv-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,var(--baby-pink),var(--light-pink)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .rv-name { font-size: .85rem; font-weight: 800; color: #333; }
+  .rv-stars { color: #ffe066; font-size: .8rem; }
+  .rv-date { font-size: .7rem; color: #ccc; font-weight: 600; margin-left: auto; }
+  .rv-color { display: inline-block; font-size: .7rem; font-weight: 800; color: var(--pink); background: var(--baby-pink); border-radius: 20px; padding: 2px 10px; margin-bottom: 8px; }
+  .rv-text { font-size: .85rem; color: #666; line-height: 1.6; font-weight: 600; }
+
+  footer { position: relative; z-index: 10; text-align: center; padding: 40px 20px; color: var(--light-pink); font-size: .8rem; font-weight: 700; letter-spacing: 1px; }
+  footer span { color: var(--hot-pink); }
+
+  @media (max-width: 600px) {
+    .detail-hero { gap: 24px; padding: 16px 4% 32px; }
+    .cta-row { flex-direction: column; }
+    .howto-steps { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glitter-canvas"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<div class="blob-bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<div class="sparkle-container" id="sparkleContainer"></div>
+<div class="deco" style="top:15%;left:3%;animation-delay:0s">🍒</div>
+<div class="deco" style="top:35%;right:4%;animation-delay:1.5s;font-size:1.2rem">💗</div>
+<div class="deco" style="top:55%;left:2%;animation-delay:3s;font-size:1rem">⭐</div>
+<div class="deco" style="top:70%;right:3%;animation-delay:.8s">🌸</div>
+
+<!-- ════════════ HOME PAGE ════════════ -->
+<div id="page-home" class="page active">
+  <header>
+    <div class="collab-badge">✨ OLIVE YOUNG × 망그러진 곰 ✨</div>
+    <div class="subtitle">SWEET RECIPE BOOK</div>
+    <h1 class="grad-title" style="font-size:clamp(2rem,6vw,4rem);letter-spacing:-1px;margin-bottom:8px">포근픽싱 틴트</h1>
+    <h1 class="grad-title" style="font-size:clamp(1.2rem,3vw,2rem);margin-top:-8px">망곰 기획 콜라보 💝</h1>
+  </header>
+
+  <nav class="nav-pills">
+    <div class="pill active">전체</div>
+    <div class="pill">🍒 틴트</div>
+    <div class="pill">💖 기획세트</div>
+    <div class="pill">🐻 망그러진 곰</div>
+    <div class="pill">✨ 신상품</div>
+  </nav>
+
+  <div class="ticker"><div class="ticker-inner" id="ticker-home"></div></div>
+
+  <main class="hero">
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="1774412242591_image.png" alt="에뛰드 포근픽싱 틴트" onerror="this.style.display='none';this.parentNode.innerHTML+='<div style=\'font-size:5rem;text-align:center\'>🍒</div>'">
+        <div class="sold-badge">🔥 HOT</div>
+      </div>
+      <div class="brand-name">ETUDE × 망그러진 곰</div>
+      <div class="product-name">포근 픽싱 틴트<br>(망곰 기획/단품) 17 Colors</div>
+      <div class="price-row">
+        <span class="price-original">16,000원</span>
+        <span class="discount-tag">36% OFF</span>
+      </div>
+      <div class="price-final" style="margin-bottom:12px">10,240원~</div>
+      <button class="jelly-btn" id="btn-goto-detail">🛒 지금 구매하기</button>
+    </div>
+
+    <div class="info-panel">
+      <div class="jelly-chip" style="margin-bottom:20px">✨ 한정 기획 콜라보</div>
+      <h2 class="info-title">말랑말랑<br><span>젤리 같은</span> 틴트 💋</h2>
+      <p class="info-desc">포근하게 픽싱되는 블러 틴트와 망그러진 곰의 귀여운 말랑 지갑 키링이 함께! 체리처럼 탱글탱글하고 생기 넘치는 립을 완성해보세요 🍒</p>
+      <ul class="feature-list">
+        <li><div class="feature-icon">🍒</div>소프트 블러 틴트 — 선명하고 촉촉한 발색</li>
+        <li><div class="feature-icon">🐻</div>망곰 말랑 지갑 키링 증정 (한정)</li>
+        <li><div class="feature-icon">💝</div>Dear Darling 틴트 본품 추가 증정</li>
+        <li><div class="feature-icon">✨</div>17가지 컬러 — 내 톤에 딱 맞는 쉐이드</li>
+      </ul>
+      <button class="jelly-btn" id="btn-goto-detail2">💖 색상 선택하러 가기</button>
+    </div>
+  </main>
+
+  <section class="swatches-section">
+    <div class="section-sub">SHADES FOR YOU</div>
+    <h2 class="section-title">🎨 17가지 컬러 라인업</h2>
+    <div class="swatches" id="swatches-home"></div>
+  </section>
+
+  <footer>
+    <p>©YURANG All Rights Reserved. &nbsp;|&nbsp; <span>OLIVE YOUNG × 망그러진 곰</span> 한정 기획</p>
+    <p style="margin-top:8px;opacity:.6">에뛰드 공식 제품입니다 💗</p>
+  </footer>
+</div><!-- /page-home -->
+
+
+<!-- ════════════ DETAIL PAGE ════════════ -->
+<div id="page-detail" class="page">
+
+  <div class="ticker" style="margin-bottom:0"><div class="ticker-inner" id="ticker-detail"></div></div>
+
+  <div class="detail-nav">
+    <button class="back-btn" id="btn-back">← 목록으로</button>
+    <div class="collab-badge" style="margin-bottom:0;font-size:.75rem;padding:6px 16px">✨ OLIVE YOUNG × 망그러진 곰</div>
+    <div style="display:flex;gap:8px">
+      <div class="pill" style="padding:8px 14px;font-size:.75rem">🤍 찜하기</div>
+      <div class="pill" style="padding:8px 14px;font-size:.75rem">🔗 공유</div>
+    </div>
+  </div>
+
+  <!-- Hero split -->
+  <div class="detail-hero">
+
+    <!-- Gallery -->
+    <div class="gallery">
+      <div class="main-img-wrap">
+        <img id="main-detail-img" src="1774412242591_image.png" alt="포근픽싱 틴트" onerror="this.style.display='none';this.parentNode.innerHTML+='<div style=\'font-size:6rem;text-align:center;padding:60px\'>🍒</div>'">
+        <div class="img-badge">🍒 망곰 콜라보</div>
+      </div>
+      <div class="thumb-row" id="thumb-row">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="detail-info">
+      <div class="detail-brand">ETUDE × 망그러진 곰</div>
+      <div class="detail-name">포근 픽싱 틴트<br>망곰 기획 / 단품</div>
+      <div class="detail-sub">Soft Blur Tint · 17 Colors · #cherry up</div>
+
+      <!-- Price -->
+      <div class="detail-price-wrap">
+        <div class="detail-price-row">
+          <span class="discount-big">36% OFF</span>
+          <span class="detail-price-orig">16,000원</span>
+        </div>
+        <div class="detail-price-final">10,240원~</div>
+        <div class="benefit-text">💗 올리브영 회원 추가 혜택 적용 가능</div>
+      </div>
+
+      <!-- Color Picker -->
+      <div class="picker-label">색상 선택 <span class="color-selected-name" id="selected-color-name">#16 체리위토롤려</span></div>
+      <div class="color-grid" id="color-grid"></div>
+
+      <!-- Quantity -->
+      <div class="qty-label">수량</div>
+      <div class="qty-wrap">
+        <button class="qty-btn" id="qty-minus">−</button>
+        <div class="qty-num" id="qty-num">1</div>
+        <button class="qty-btn" id="qty-plus">+</button>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-row">
+        <button class="jelly-btn">🛒 장바구니</button>
+        <button class="jelly-btn outline">바로 구매</button>
+      </div>
+
+      <!-- Gifts -->
+      <div class="gift-section">
+        <div class="gift-title">🎁 구매 시 증정품</div>
+        <div class="gift-items">
+          <div class="gift-item">🐻 망곰 말랑 지갑 키링</div>
+          <div class="gift-item">💋 Dear Darling 틴트 본품</div>
+        </div>
+      </div>
+
+      <ul class="feature-list">
+        <li><div class="feature-icon">🍒</div>소프트 블러 텍스처 — 찰지고 촉촉한 밀착</li>
+        <li><div class="feature-icon">💧</div>저자극 성분 — 민감한 피부도 OK</li>
+        <li><div class="feature-icon">⏱️</div>롱래스팅 픽싱 — 하루 종일 선명하게</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="detail-tabs">
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="howto">✨ 사용법</button>
+      <button class="tab-btn" data-tab="ingredients">🌿 성분</button>
+      <button class="tab-btn" data-tab="reviews">💬 리뷰</button>
+    </div>
+
+    <!-- How To -->
+    <div class="tab-panel active" id="tab-howto">
+      <div class="howto-steps">
+        <div class="howto-step">
+          <div class="step-num">1</div>
+          <div class="step-emoji">👄</div>
+          <div class="step-title">입술 정돈</div>
+          <div class="step-desc">립 베이스 또는 컨실러로 입술 톤을 고르게 정돈해요</div>
+        </div>
+        <div class="howto-step">
+          <div class="step-num">2</div>
+          <div class="step-emoji">🍒</div>
+          <div class="step-title">안쪽 발색</div>
+          <div class="step-desc">입술 안쪽부터 탁! 탁! 두드려 발색하면 자연스러워요</div>
+        </div>
+        <div class="howto-step">
+          <div class="step-num">3</div>
+          <div class="step-emoji">✨</div>
+          <div class="step-title">그러데이션</div>
+          <div class="step-desc">손가락으로 바깥쪽으로 그러데이션하면 완성!</div>
+        </div>
+        <div class="howto-step">
+          <div class="step-num">4</div>
+          <div class="step-emoji">💋</div>
+          <div class="step-title">픽싱 완성</div>
+          <div class="step-desc">가볍게 블로팅하면 하루 종일 탱글 픽싱 유지</div>
+        </div>
+      </div>
+      <div style="background:white;border-radius:20px;padding:20px 24px;box-shadow:0 6px 24px rgba(255,107,157,.1);margin-bottom:32px">
+        <div style="font-size:.8rem;font-weight:900;color:var(--hot-pink);letter-spacing:1px;margin-bottom:12px">💡 CHERRY TIP</div>
+        <p style="font-size:.85rem;color:#666;line-height:1.7;font-weight:600">체리위토롤려 (#16) 컬러는 망곰 콜라보 한정 쉐이드! 🍒 붉은 체리빛으로 생기 넘치는 입술을 연출할 수 있어요. 핑크 계열 섀도와 함께 매치하면 더욱 탱글탱글한 봄 메이크업 완성 🌸</p>
+      </div>
+    </div>
+
+    <!-- Ingredients -->
+    <div class="tab-panel" id="tab-ingredients">
+      <div class="ingr-list">
+        <div class="ingr-item"><div class="ingr-icon">🌸</div><div><div class="ingr-name">히알루론산</div><div class="ingr-desc">깊은 보습으로 촉촉하고 탱탱한 입술 유지</div></div></div>
+        <div class="ingr-item"><div class="ingr-icon">🍒</div><div><div class="ingr-name">체리 추출물</div><div class="ingr-desc">항산화 성분으로 입술을 건강하고 생기있게</div></div></div>
+        <div class="ingr-item"><div class="ingr-icon">💧</div><div><div class="ingr-name">글리세린</div><div class="ingr-desc">보습막을 형성해 촉촉함을 오래 유지</div></div></div>
+        <div class="ingr-item"><div class="ingr-icon">🌿</div><div><div class="ingr-name">판테놀 (Pro-Vit B5)</div><div class="ingr-desc">손상된 입술 각질을 부드럽게 케어</div></div></div>
+        <div class="ingr-item"><div class="ingr-icon">🌺</div><div><div class="ingr-name">장미 오일</div><div class="ingr-desc">입술에 윤기와 부드러움을 더해줘요</div></div></div>
+      </div>
+      <div style="background:var(--baby-pink);border-radius:16px;padding:16px 20px;margin-bottom:32px;border:2px solid rgba(255,107,157,.2)">
+        <p style="font-size:.8rem;color:var(--hot-pink);font-weight:800;margin-bottom:4px">⚠️ 사용 시 주의사항</p>
+        <p style="font-size:.78rem;color:#888;line-height:1.6;font-weight:600">눈 주위를 피해 사용하세요. 피부 이상 시 사용을 중단하고 전문의에게 상담하세요. 어린이의 손이 닿지 않는 곳에 보관하세요.</p>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="tab-panel" id="tab-reviews">
+      <div class="review-summary">
+        <div class="review-score">
+          <div class="score-num">4.8</div>
+          <div class="score-stars">★★★★★</div>
+          <div class="score-count">리뷰 2,847개</div>
+        </div>
+        <div class="review-bars">
+          <div class="bar-row">5점 <div class="bar-track"><div class="bar-fill" style="width:82%"></div></div> 82%</div>
+          <div class="bar-row">4점 <div class="bar-track"><div class="bar-fill" style="width:12%"></div></div> 12%</div>
+          <div class="bar-row">3점 <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div> 4%</div>
+          <div class="bar-row">2점 <div class="bar-track"><div class="bar-fill" style="width:1%"></div></div> 1%</div>
+          <div class="bar-row">1점 <div class="bar-track"><div class="bar-fill" style="width:1%"></div></div> 1%</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="jelly-chip" style="font-size:.75rem">💧 촉촉해요 98%</div>
+          <div class="jelly-chip" style="font-size:.75rem">🍒 발색 최고 95%</div>
+          <div class="jelly-chip" style="font-size:.75rem">⏱️ 지속력 좋아요 91%</div>
+        </div>
+      </div>
+      <div class="review-cards">
+        <div class="review-card">
+          <div class="rv-top"><div class="rv-avatar">🐰</div><div><div class="rv-name">복숭아러버💕</div><div class="rv-stars">★★★★★</div></div><div class="rv-date">2026.03.10</div></div>
+          <div class="rv-color">#16 체리위토롤려</div>
+          <p class="rv-text">망곰 키링이 너무 귀여워서 샀는데 틴트 발색도 완전 예뻐요!! 체리빛이 생각보다 더 선명하고 발림성도 좋아요 ㅠㅠ 재구매 확정입니다 🍒💗</p>
+        </div>
+        <div class="review-card">
+          <div class="rv-top"><div class="rv-avatar">🌸</div><div><div class="rv-name">핑크덕후</div><div class="rv-stars">★★★★★</div></div><div class="rv-date">2026.03.08</div></div>
+          <div class="rv-color">#04 딸기우유</div>
+          <p class="rv-text">말랑말랑한 텍스처가 진짜 젤리 같아요! 입술에 닿는 순간 스르륵 퍼지는데 발색도 선명하고 촉촉함이 오래가요. 선물하기도 너무 좋은 패키지 ✨</p>
+        </div>
+        <div class="review-card">
+          <div class="rv-top"><div class="rv-avatar">💋</div><div><div class="rv-name">데일리립</div><div class="rv-stars">★★★★☆</div></div><div class="rv-date">2026.03.05</div></div>
+          <div class="rv-color">#08 마젠타</div>
+          <p class="rv-text">색이 너무 선명해서 처음엔 걱정했는데 두드려 바르면 자연스럽게 되더라고요! 지속력도 생각보다 좋고 망곰 지갑 진짜 예뻐서 항상 들고 다녀요 🐻</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>©YURANG All Rights Reserved. &nbsp;|&nbsp; <span>OLIVE YOUNG × 망그러진 곰</span> 한정 기획</p>
+    <p style="margin-top:8px;opacity:.6">에뛰드 공식 제품입니다 💗</p>
+  </footer>
+</div><!-- /page-detail -->
+
+
+<script>
+/* ── CURSOR ── */
+const cursor=document.getElementById('cursor'), trail=document.getElementById('cursorTrail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function animT(){tx+=(mx-tx)*.15;ty+=(my-ty)*.15;trail.style.left=tx+'px';trail.style.top=ty+'px';requestAnimationFrame(animT);})();
+function bigCursor(){cursor.style.width='36px';cursor.style.height='36px';}
+function normCursor(){cursor.style.width='20px';cursor.style.height='20px';}
+
+/* ── SPARKLES on move ── */
+let spt=0;
+document.addEventListener('mousemove',e=>{
+  if(++spt%4!==0)return;
+  const s=document.createElement('div');s.className='sparkle';
+  s.style.cssText=`left:${e.clientX+(Math.random()-.5)*30}px;top:${e.clientY+(Math.random()-.5)*30}px;width:${4+Math.random()*8}px;height:${4+Math.random()*8}px;background:${ ['#ff6b9d','#ff3d7f','#ffb3d1','#ff9ec7','#ffe066'][Math.floor(Math.random()*5)] };animation-duration:${1.5+Math.random()}s`;
+  document.getElementById('sparkleContainer').appendChild(s);setTimeout(()=>s.remove(),3000);
+});
+
+/* ── CLICK RIPPLE ── */
+function addSpark(e){
+  const r=document.createElement('div');r.className='ripple';
+  r.style.cssText=`width:80px;height:80px;left:${e.clientX-40}px;top:${e.clientY-40}px`;
+  document.body.appendChild(r);setTimeout(()=>r.remove(),700);
+  for(let i=0;i<10;i++){const s=document.createElement('div');s.className='sparkle';s.style.cssText=`left:${e.clientX+(Math.random()-.5)*60}px;top:${e.clientY+(Math.random()-.5)*60}px;width:${6+Math.random()*10}px;height:${6+Math.random()*10}px;animation-delay:${Math.random()*.3}s`;document.getElementById('sparkleContainer').appendChild(s);setTimeout(()=>s.remove(),3000);}
+}
+document.addEventListener('click',e=>addSpark(e));
+
+/* ── GLITTER ── */
+const glCanvas=document.getElementById('glitter-canvas'),gctx=glCanvas.getContext('2d');
+function rsz(){glCanvas.width=window.innerWidth;glCanvas.height=window.innerHeight;}rsz();window.addEventListener('resize',rsz);
+const pts=Array.from({length:60},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,size:1+Math.random()*3,speed:.3+Math.random()*.7,opacity:Math.random(),color:['#ff6b9d','#ffb3d1','#ff3d7f','#ffe066','#fff'][Math.floor(Math.random()*5)]}));
+(function ag(){gctx.clearRect(0,0,glCanvas.width,glCanvas.height);pts.forEach(p=>{p.y-=p.speed;p.opacity+=.02*(Math.random()>.5?1:-1);p.opacity=Math.max(0,Math.min(.8,p.opacity));if(p.y<-10){p.y=glCanvas.height+10;p.x=Math.random()*glCanvas.width;}gctx.beginPath();gctx.arc(p.x,p.y,p.size,0,Math.PI*2);gctx.fillStyle=p.color+Math.floor(p.opacity*255).toString(16).padStart(2,'0');gctx.fill();});requestAnimationFrame(ag);})();
+
+/* ── TICKER ── */
+const msgs=['🍒 체리위토롤려 ✦','💗 36% 할인 중 ✦','🐻 망곰 말랑 지갑 증정 ✦','✨ Soft Blur Tint #cherry up ✦','💝 한정판 콜라보 ✦','🎀 틴트 본품 증정 ✦'];
+['ticker-home','ticker-detail'].forEach(id=>{const t=document.getElementById(id);[...msgs,...msgs].forEach(m=>{const el=document.createElement('span');el.className='ticker-item';el.textContent=m;t.appendChild(el);});});
+
+/* ── COLORS DATA ── */
+const COLORS=[
+  {c:'#ffd6e0',n:'#01 밀크'},{c:'#ffb3c6',n:'#02 코랄'},{c:'#ff8fab',n:'#03 포지핑크'},{c:'#ff6b9d',n:'#04 딸기'},
+  {c:'#ffccd5',n:'#05 누드'},{c:'#ff9fb2',n:'#06 베이비핑크'},{c:'#e8999a',n:'#07 로즈'},{c:'#e63971',n:'#08 마젠타'},
+  {c:'#ff758c',n:'#09 핑크레드'},{c:'#ff4b6e',n:'#10 레드핑크'},{c:'#ffb347',n:'#11 코럴오렌지'},{c:'#ff4d6d',n:'#12 로즈레드'},
+  {c:'#c9184a',n:'#13 체리레드'},{c:'#b5838d',n:'#14 모브'},{c:'#a4133c',n:'#15 버건디'},{c:'#c0103f',n:'#16 체리'},{c:'#ff6b6b',n:'#17 코랄레드'}
+];
+
+/* HOME swatches */
+const sc=document.getElementById('swatches-home');
+COLORS.forEach(({c,n})=>{const el=document.createElement('div');el.className='swatch';el.innerHTML=`<div class="swatch-circle" style="background:${c}"></div><div class="swatch-name">${n}</div>`;sc.appendChild(el);});
+
+/* DETAIL color dots */
+let selectedColor=15; // index 15 = #16 체리
+const cg=document.getElementById('color-grid');
+COLORS.forEach(({c,n},i)=>{
+  const d=document.createElement('div');d.className='color-dot'+(i===selectedColor?' selected':'');
+  d.style.background=c;d.title=n;
+  d.addEventListener('click',()=>{
+    document.querySelectorAll('.color-dot').forEach(x=>x.classList.remove('selected'));
+    d.classList.add('selected');selectedColor=i;
+    document.getElementById('selected-color-name').textContent=n;
+  });
+  d.addEventListener('mouseenter',bigCursor);d.addEventListener('mouseleave',normCursor);
+  cg.appendChild(d);
+});
+
+/* Cursor hover effect on all interactives */
+document.querySelectorAll('button,.pill,.swatch,.thumb').forEach(el=>{el.addEventListener('mouseenter',bigCursor);el.addEventListener('mouseleave',normCursor);});
+
+/* ── THUMB GALLERY ── */
+const thumbEmojis=['🍒','🐻','💝'];
+const thumbRow=document.getElementById('thumb-row');
+// main product image thumb
+const t0=document.createElement('div');t0.className='thumb selected';
+t0.innerHTML=`<img src="1774412242591_image.png" alt="" onerror="this.style.display='none';this.parentNode.style.background='var(--baby-pink)'">`;
+thumbRow.appendChild(t0);
+// placeholder thumbs
+thumbEmojis.forEach(em=>{const t=document.createElement('div');t.className='thumb';t.innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:var(--baby-pink)">${em}</div>`;thumbRow.appendChild(t);});
+thumbRow.querySelectorAll('.thumb').forEach(th=>{
+  th.addEventListener('click',()=>{thumbRow.querySelectorAll('.thumb').forEach(x=>x.classList.remove('selected'));th.classList.add('selected');});
+  th.addEventListener('mouseenter',bigCursor);th.addEventListener('mouseleave',normCursor);
+});
+
+/* ── QUANTITY ── */
+let qty=1;
+document.getElementById('qty-plus').addEventListener('click',()=>{qty=Math.min(qty+1,10);document.getElementById('qty-num').textContent=qty;});
+document.getElementById('qty-minus').addEventListener('click',()=>{qty=Math.max(qty-1,1);document.getElementById('qty-num').textContent=qty;});
+
+/* ── TABS ── */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+  btn.addEventListener('mouseenter',bigCursor);btn.addEventListener('mouseleave',normCursor);
+});
+
+/* ── PAGE TRANSITIONS ── */
+function goToDetail(){
+  const home=document.getElementById('page-home');
+  const detail=document.getElementById('page-detail');
+  home.classList.remove('active');
+  detail.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goToHome(){
+  const home=document.getElementById('page-home');
+  const detail=document.getElementById('page-detail');
+  detail.classList.remove('active');
+  home.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('btn-goto-detail').addEventListener('click',goToDetail);
+document.getElementById('btn-goto-detail2').addEventListener('click',goToDetail);
+document.getElementById('btn-back').addEventListener('click',goToHome);
+</script>
+</body>
+</html>
